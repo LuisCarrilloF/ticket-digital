@@ -11,6 +11,7 @@ from models.ticket import Ticket, TicketItem
 from services.image_loader import image_source
 from services.ticket_generator import (
     format_amount,
+    format_delivery_date,
     generate_ticket,
     generate_ticket_png,
 )
@@ -527,6 +528,33 @@ class TicketView:
                         controls=[
                             ft.Text("NOTAS", size=11, weight=ft.FontWeight.BOLD, color=theme.NAVY),
                             ft.Text(ticket.customer["notes"], size=12, color=theme.TEXT),
+                        ],
+                        spacing=5,
+                    ),
+                    radius=12,
+                    margin=16,
+                    padding=12,
+                )
+            )
+
+        entrega = format_delivery_date(ticket.customer.get("delivery_date", ""))
+        if entrega:
+            contenido_recibo.controls.append(
+                theme.highlight_box(
+                    ft.Column(
+                        controls=[
+                            ft.Text(
+                                "FECHA DE ENTREGA",
+                                size=11,
+                                weight=ft.FontWeight.BOLD,
+                                color=theme.NAVY,
+                            ),
+                            ft.Text(
+                                entrega,
+                                size=13,
+                                weight=ft.FontWeight.BOLD,
+                                color=theme.TEXT,
+                            ),
                         ],
                         spacing=5,
                     ),

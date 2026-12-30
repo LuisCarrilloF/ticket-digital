@@ -1,6 +1,7 @@
 import flet as ft
 from datetime import datetime
 
+import theme
 from models.business import Business
 from views.ticket_view import TicketView
 
@@ -16,55 +17,35 @@ class ClientView:
             "Información del Cliente",
             size=16,
             weight=ft.FontWeight.BOLD,
-            color="#000000",
+            color=theme.TEXT,
         )
         negocio = ft.Text(
             f"Ticket para {self.business.name}",
             size=13,
-            color="#817A73",
+            color=theme.TEXT_MUTED,
         )
-        nombre = ft.TextField(
+        nombre = theme.text_field(
             hint_text="Nombre del cliente",
             autofocus=True,
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
-            content_padding=ft.Padding(left=14, right=14, top=14, bottom=14),
         )
-        telefono = ft.TextField(
+        telefono = theme.text_field(
             hint_text="Ej. 6141234567",
             keyboard_type=ft.KeyboardType.PHONE,
             on_change=lambda e: limpiar_telefono(e),
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
-            content_padding=ft.Padding(left=14, right=14, top=14, bottom=14),
         )
-        direccion = ft.TextField(
+        direccion = theme.text_field(
             hint_text="Dirección del evento o domicilio",
             multiline=True,
             min_lines=2,
             max_lines=3,
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
-            content_padding=ft.Padding(left=14, right=14, top=14, bottom=14),
         )
-        notas = ft.TextField(
+        notas = theme.text_field(
             hint_text="Detalles del servicio, observaciones...",
             multiline=True,
             min_lines=3,
             max_lines=4,
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
-            content_padding=ft.Padding(left=14, right=14, top=14, bottom=14),
         )
-        mensaje = ft.Text(color="#B3261E")
+        mensaje = theme.message()
 
         def limpiar_telefono(e):
             valor = "".join(
@@ -98,21 +79,14 @@ class ClientView:
                 },
             )
 
-        boton_continuar = ft.ElevatedButton(
-            content=ft.Text("Agregar conceptos", weight=ft.FontWeight.BOLD),
+        boton_continuar = theme.primary_button(
+            "Agregar conceptos",
             icon=ft.Icons.SAVE,
             on_click=continuar,
-            bgcolor="#000D55",
-            color="#F2F3F8",
             height=52,
             expand=True,
         )
-        boton_regresar = ft.TextButton(
-            content=ft.Text("Regresar", color="#000000"),
-            icon=ft.Icons.ARROW_BACK,
-            on_click=self._regresar,
-            style=ft.ButtonStyle(color="#000000"),
-        )
+        boton_regresar = theme.back_button(on_click=self._regresar)
 
         fecha = datetime.now()
         dias = [
@@ -126,24 +100,16 @@ class ClientView:
         fecha_texto = f"{dias[fecha.weekday()]}, {fecha.day} de {meses[fecha.month - 1]} de {fecha.year}"
 
         def campo_con_etiqueta(etiqueta, campo, requerido=False):
-            texto = ft.Text(
-                etiqueta.upper(),
-                size=12,
-                weight=ft.FontWeight.BOLD,
-                color="#817A73",
+            return ft.Column(
+                controls=[
+                    theme.field_label(etiqueta, required=requerido),
+                    campo,
+                ],
+                spacing=6,
             )
-            if requerido:
-                texto = ft.Row(
-                    controls=[
-                        texto,
-                        ft.Text("*", color="#B3261E", size=12, weight=ft.FontWeight.BOLD),
-                    ],
-                    spacing=2,
-                )
-            return ft.Column(controls=[texto, campo], spacing=6)
 
-        informacion = ft.Container(
-            content=ft.Column(
+        informacion = theme.card(
+            ft.Column(
                 controls=[
                     titulo,
                     campo_con_etiqueta("Nombre completo", nombre, requerido=True),
@@ -153,24 +119,19 @@ class ClientView:
                 ],
                 spacing=12,
             ),
-            bgcolor="#FFFFFF",
-            border_radius=16,
             padding=20,
-            border=ft.Border.all(1, "#E1DDD7"),
         )
 
-        informacion_fecha = ft.Container(
-            content=ft.Row(
+        informacion_fecha = theme.card(
+            ft.Row(
                 controls=[
-                    ft.Container(
-                        content=ft.Icon(
-                            ft.Icons.CALENDAR_MONTH,
-                            color="#4B83C5",
-                            size=20,
-                        ),
-                        bgcolor="#FFF0B8",
-                        border_radius=30,
-                        padding=10,
+                    theme.icon_badge(
+                        ft.Icons.CALENDAR_MONTH,
+                        box=42,
+                        radius=21,
+                        icon_size=20,
+                        color=theme.NAVY,
+                        bg=theme.GOLD_SOFT,
                     ),
                     ft.Column(
                         controls=[
@@ -178,12 +139,12 @@ class ClientView:
                                 "FECHA DEL TICKET",
                                 size=11,
                                 weight=ft.FontWeight.BOLD,
-                                color="#817A73",
+                                color=theme.TEXT_MUTED,
                             ),
                             ft.Text(
                                 fecha_texto,
                                 size=13,
-                                color="#000000",
+                                color=theme.TEXT,
                             ),
                         ],
                         spacing=2,
@@ -191,11 +152,9 @@ class ClientView:
                     ),
                 ],
                 spacing=12,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            bgcolor="#FFFFFF",
-            border_radius=16,
             padding=16,
-            border=ft.Border.all(1, "#E1DDD7"),
         )
 
         contenido = ft.Column(
@@ -228,10 +187,10 @@ class ClientView:
                 ),
                 expand=True,
                 padding=12,
-                bgcolor="#F7F5F0",
+                bgcolor=theme.BG_PAGE,
             )
         )
-        self.page.bgcolor = "#F7F5F0"
+        self.page.bgcolor = theme.BG_PAGE
         self.page.update()
 
     def _regresar(self, e):

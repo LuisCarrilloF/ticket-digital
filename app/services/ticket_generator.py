@@ -1,3 +1,4 @@
+from datetime import datetime
 from models.ticket import Ticket
 from xml.sax.saxutils import escape
 from io import BytesIO
@@ -5,8 +6,28 @@ from io import BytesIO
 from services.image_loader import image_source
 
 
+MESES = (
+	"enero", "febrero", "marzo", "abril", "mayo", "junio",
+	"julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+)
+
+
 def format_amount(amount) -> str:
 	return f"$ {amount:,.2f}"
+
+
+def format_delivery_date(iso_date) -> str:
+	"""Convierte una fecha ISO (YYYY-MM-DD) a '5 de enero de 2027'.
+
+	Devuelve cadena vacía si no hay fecha o no es válida.
+	"""
+	if not iso_date:
+		return ""
+	try:
+		fecha = datetime.strptime(str(iso_date).strip(), "%Y-%m-%d")
+	except (TypeError, ValueError):
+		return ""
+	return f"{fecha.day} de {MESES[fecha.month - 1]} de {fecha.year}"
 
 
 def generate_ticket(ticket: Ticket) -> str:
@@ -31,6 +52,11 @@ def generate_ticket(ticket: Ticket) -> str:
 		)
 
 	lines.extend(["", f"TOTAL: {format_amount(ticket.total)}"])
+
+	delivery = format_delivery_date(ticket.customer.get("delivery_date", ""))
+	if delivery:
+		lines.append(f"Fecha de entrega: {delivery}")
+
 	return "\n".join(lines)
 
 
@@ -48,20 +74,33 @@ def generate_ticket_svg(ticket: Ticket, ticket_number: str, date_text: str) -> s
 		)
 		y += 92
 
-	height = max(930, y + 220)
 	name = escape(ticket.business_name)
 	description = escape(ticket.customer["full_name"])
 	phone = escape(ticket.customer["phone"])
 	address = escape(ticket.customer["address"])
 	notes = escape(ticket.customer.get("notes", ""))
+	delivery = escape(format_delivery_date(ticket.customer.get("delivery_date", "")))
+
+	optional_y = y + 130
 	notes_block = ""
 	if notes:
-		notes_y = y + 100
 		notes_block = (
-			f'<rect x="50" y="{notes_y}" width="900" height="100" rx="18" fill="#FFF3C4"/>'
-			f'<text x="75" y="{notes_y + 32}" class="label">NOTAS</text>'
-			f'<text x="75" y="{notes_y + 68}" class="detail">{notes}</text>'
+			f'<rect x="50" y="{optional_y}" width="900" height="100" rx="18" fill="#FFF3C4"/>'
+			f'<text x="75" y="{optional_y + 34}" class="label">NOTAS</text>'
+			f'<text x="75" y="{optional_y + 72}" class="detail">{notes}</text>'
 		)
+		optional_y += 115
+
+	delivery_block = ""
+	if delivery:
+		delivery_block = (
+			f'<rect x="50" y="{optional_y}" width="900" height="95" rx="18" fill="#FFF3C4"/>'
+			f'<text x="75" y="{optional_y + 34}" class="label">FECHA DE ENTREGA</text>'
+			f'<text x="75" y="{optional_y + 72}" class="detail">{delivery}</text>'
+		)
+		optional_y += 110
+
+	height = max(930, optional_y + 20)
 
 	return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{height}" viewBox="0 0 1000 {height}">
 <rect width="1000" height="{height}" fill="#F7F5F0"/>
@@ -84,6 +123,7 @@ def generate_ticket_svg(ticket: Ticket, ticket_number: str, date_text: str) -> s
 <text x="75" y="{y + 80}" class="customer">TOTAL A PAGAR</text>
 <text x="925" y="{y + 80}" text-anchor="end" class="total">{escape(format_amount(ticket.total))}</text>
 {notes_block}
+{delivery_block}
 <style>
 .brand {{ font-family: sans-serif; font-size: 30px; font-weight: 700; fill: #FFFFFF; }}
 .description {{ font-family: sans-serif; font-size: 16px; fill: #F2F3F8; }}
@@ -272,6 +312,15 @@ def generate_ticket_png(ticket: Ticket, ticket_number: str, date_text: str) -> b
 		draw.text((margin + padding, bottom + 15 + padding), "NOTAS", fill="#000D55", font=font_label)
 		draw_lines(margin + padding, bottom + 15 + padding + line_height(font_label) + 8, notes_lines, font_small, "#000000", content_width - padding * 2, spacing=3)
 		bottom += 15 + notes_height
+
+	delivery = format_delivery_date(ticket.customer.get("delivery_date", ""))
+	if delivery:
+		delivery_height = padding * 2 + line_height(font_label) + 8 + line_height(font_small)
+		delivery_top = bottom + 15
+		draw.rounded_rectangle((margin, delivery_top, width - margin, delivery_top + delivery_height), radius=18, fill="#FFF3C4")
+		draw.text((margin + padding, delivery_top + padding), "FECHA DE ENTREGA", fill="#000D55", font=font_label)
+		draw_lines(margin + padding, delivery_top + padding + line_height(font_label) + 8, delivery, font_small, "#000000", content_width - padding * 2, spacing=3)
+		bottom = delivery_top + delivery_height
 
 	image = image.crop((0, 0, width, bottom + 30))
 	output = BytesIO()

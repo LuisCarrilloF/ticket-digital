@@ -1,5 +1,5 @@
 import flet as ft
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import theme
 from models.business import Business
@@ -10,6 +10,7 @@ from services.storage import (
     save_customers,
     upsert_customer,
 )
+from services.ticket_generator import format_delivery_date
 from views.ticket_view import TicketView
 
 
@@ -40,6 +41,7 @@ class ClientView:
         self.business = business
         self.customers = load_customers()
         self.selected_customer = None
+        self.delivery_date = None
         self._build()
 
     def _build(self):
@@ -96,6 +98,9 @@ class ClientView:
                     "phone": (self.telefono.value or "").strip(),
                     "address": (self.direccion.value or "").strip(),
                     "notes": (self.notas.value or "").strip(),
+                    "delivery_date": (
+                        self.delivery_date.isoformat() if self.delivery_date else ""
+                    ),
                 },
                 self.selected_customer,
             )
@@ -239,6 +244,63 @@ class ClientView:
             padding=16,
         )
 
+        # --------------------------------
+        # FECHA DE ENTREGA (OPCIONAL)
+        # --------------------------------
+
+        self.entrega_valor = ft.Text(
+            "Toca para elegir",
+            size=13,
+            color=theme.TEXT_MUTED,
+        )
+
+        hoy = datetime.now()
+        self.date_picker = ft.DatePicker(
+            first_date=hoy,
+            last_date=hoy + timedelta(days=730),
+            help_text="Fecha de entrega del ticket",
+            confirm_text="Aceptar",
+            cancel_text="Cancelar",
+            on_change=self._on_fecha_entrega,
+        )
+
+        informacion_entrega = theme.card(
+            ft.Row(
+                controls=[
+                    theme.icon_badge(
+                        ft.Icons.EVENT,
+                        box=42,
+                        radius=21,
+                        icon_size=20,
+                        color=theme.NAVY,
+                        bg=theme.NAVY_MIST,
+                    ),
+                    ft.Column(
+                        controls=[
+                            ft.Text(
+                                "FECHA DE ENTREGA (OPCIONAL)",
+                                size=11,
+                                weight=ft.FontWeight.BOLD,
+                                color=theme.TEXT_MUTED,
+                            ),
+                            self.entrega_valor,
+                        ],
+                        spacing=2,
+                        expand=True,
+                    ),
+                    ft.Icon(
+                        ft.Icons.CHEVRON_RIGHT,
+                        size=26,
+                        color=theme.TEXT_MUTED,
+                    ),
+                ],
+                spacing=12,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+            padding=16,
+            on_click=self._abrir_fecha_entrega,
+        )
+
         contenido = ft.Column(
             controls=[
                 boton_regresar,
@@ -246,6 +308,7 @@ class ClientView:
                 clientes_guardados,
                 informacion,
                 informacion_fecha,
+                informacion_entrega,
                 mensaje,
             ],
             spacing=15,
@@ -393,6 +456,25 @@ class ClientView:
             self.notas.value = customer.notes
 
         self._refresh_customers()
+        self.page.update()
+
+    def _abrir_fecha_entrega(self, e):
+        if self.date_picker.open:
+            return
+        self.page.show_dialog(self.date_picker)
+
+    def _on_fecha_entrega(self, e):
+        valor = e.control.value
+        if valor is None:
+            self.page.pop_dialog()
+            return
+
+        # El picker puede devolver datetime o date; se guarda como date
+        fecha = valor.date() if isinstance(valor, datetime) else valor
+        self.delivery_date = fecha
+        self.entrega_valor.value = format_delivery_date(fecha.isoformat())
+        self.entrega_valor.color = theme.TEXT
+        self.page.pop_dialog()
         self.page.update()
 
     def _regresar(self, e):

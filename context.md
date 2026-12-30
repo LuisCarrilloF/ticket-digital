@@ -31,6 +31,7 @@ ticket-digital/
 ├── .gitignore
 ├── app/
 │   ├── main.py                # configura la página (700px ancho) y lanza HomeView
+│   ├── theme.py               # paleta de colores y fábricas de controles (estilos)
 │   ├── assets/                # logos, fuentes y recursos visuales (ignorado por git)
 │   ├── data/                  # businesses.json empaquetado como fallback (puede no existir)
 │   ├── models/
@@ -91,6 +92,32 @@ ticket-digital/
 - Usuario: `FLET_APP_STORAGE_DATA` (o `~`) → `.ticket_digital/businesses.json` y `.ticket_digital/customers.json` (en Windows, `%USERPROFILE%\.ticket_digital\`).
 - Fallback empaquetado: `app/data/businesses.json` y `app/data/customers.json`.
 
+### Estilos (`app/theme.py`)
+
+Única fuente de colores y estilos de la UI. Las vistas **no** definen colores propios.
+
+| Símbolo | Descripción |
+|---|---|
+| `NAVY`, `NAVY_DEEP`, `NAVY_SOFT`, `NAVY_MID`, `NAVY_TINT`, `NAVY_MIST` | Azul de marca `#000D55` y variantes |
+| `GOLD`, `GOLD_DEEP`, `GOLD_SOFT`, `GOLD_PALE` | Acento dorado complementario |
+| `BG_PAGE`, `SURFACE`, `SURFACE_ALT`, `BORDER`, `BORDER_INPUT` | Neutros fríos (fondos, tarjetas, bordes) |
+| `TEXT`, `TEXT_SECONDARY`, `TEXT_MUTED`, `ON_NAVY`, `ON_NAVY_MUTED` | Texto sobre claro / sobre azul |
+| `SHADOW`, `SHADOW_HERO` | Sombras de tarjeta y encabezado |
+| `SUCCESS`, `ERROR`, `WARNING` | Colores semánticos |
+| `hero_gradient()` | Degradado diagonal de encabezados |
+| `text_field(**kw)` | TextField con estilo por defecto (fondo blanco, foco azul) |
+| `card(content, ...)` | Tarjeta blanca con borde suave (`selected=True` la resalta) |
+| `highlight_box(content, ...)` | Caja dorada para totales/notas/avisos |
+| `primary_button` / `secondary_button` / `danger_button` | Botón azul / contorno azul / contorno rojo |
+| `back_button(on_click)` | Botón de navegación "Regresar" |
+| `section_label` / `field_label` / `hint` / `message` | Etiquetas y textos auxiliares de formularios |
+| `pill(text, ...)` / `icon_badge(icon, ...)` | Chipa redondeada / icono circular |
+| `screen(content, ...)` | Lienzo de vista con el fondo general |
+| `apply_theme(page)` | Fondo global + `Theme(color_scheme_seed=NAVY)` |
+
+> `app/services/ticket_generator.py` mantiene sus propios colores (están fijados por tests
+> del SVG/PNG y no dependen de Flet).
+
 ### Vistas (`app/views/`) — Flet
 
 Cada vista: clase con `__init__(...)` + `_build()` y handlers privados `_accion`.
@@ -122,7 +149,8 @@ TicketView: "guardar" re-entra a TicketView (ver línea ~608 de ticket_view.py)
 
 - `main.py` (raíz): inserta `app/` en `sys.path`, importa `app.main.main`, llama
   `ft.run(main, assets_dir="app/assets")`.
-- `app/main.py`: `page.title = "Ticket Digital"`, ventana 700px (mín. 360), `bgcolor = "#EEEEEE"`, lanza `HomeView`.
+- `app/main.py`: `page.title = "Ticket Digital"`, ventana 700px (mín. 360),
+  `theme.apply_theme(page)` (fondo global + semilla de color `#000D55`), lanza `HomeView`.
 
 ---
 
@@ -150,6 +178,9 @@ Resto del fichero son dependencias transitivas (httpx, rich, Jinja2, etc.).
 | Navegación por instanciación de vistas (`page.add`) | Patrón simple actual; sin router/stack formal |
 | Imports relativos a `app/` vía `sys.path` en la raíz | Permite `python main.py` y `flet run` desde la raíz |
 | Idioma: inglés en código, español en UI/comentarios | Consistencia con el código existente |
+| Estilos centralizados en `app/theme.py` (paleta + fábricas) | Separar estilos de la lógica: cambiar el aspecto sin tocar las vistas |
+| Paleta: azul `#000D55` + acento dorado `#E8A317` + neutros fríos | Color del negocio como base; el dorado complementa el azul y resalta montos |
+| Objetivos táctiles ≥44px, sin hover, scroll vertical, `keyboard_type` | La app también se usa en móvil Android/iOS |
 | `upsert_customer` solo completa campos vacíos | El teléfono o la dirección de entrega de un ticket puntual no pisan los datos del cliente guardado |
 | Respaldo de campos vacíos en `ClientView` (`apply_customer_fallback`) | Si el formulario no se completa, se usan los datos del cliente seleccionado; la lógica queda fuera de la vista para poder probarla |
 | Clientes en `customers.json` (junto a `businesses.json`) | Reutiliza la misma mecánica de persistencia local ya existente |
@@ -162,6 +193,8 @@ Resto del fichero son dependencias transitivas (httpx, rich, Jinja2, etc.).
 - **Funcional:** alta/listado/borrado de negocios, **guardado y selección de clientes frecuentes**
   (lista tocable + respaldo de campos vacíos), conceptos con validación,
   generación de ticket (texto/SVG/PNG) y vista de comprobante.
+- **Estilos:** migrados a `app/theme.py` (`main.py` + las 4 vistas); ningún color hardcodeado
+  fuera de `theme.py` y `ticket_generator.py` (este último con colores fijados por tests).
 - **Pruebas:** 5 ficheros unittest / 20 pruebas en verde. La única que falla
   (`test_bundled_font_supports_spanish_text`) es preexistente: falta `app/assets/fonts/NotoSans-Variable.ttf`.
 - **Ventana:** fija en 700px de ancho (diseño para pantallas pequeñas/medianas).
@@ -216,5 +249,6 @@ pip install -r requirements.txt
 
 | Fecha | Cambio | Archivos tocados |
 |---|---|---|
+| 2026-12-30 | Sistema de estilos: `theme.py` (paleta azul `#000D55` + dorado + fábricas de controles) y migración de `main.py` y las 4 vistas | `app/theme.py`, `app/main.py`, `app/views/home_view.py`, `app/views/add_negocio_view.py`, `app/views/client_view.py`, `app/views/ticket_view.py` |
 | 2026-12-30 | **Clientes guardados:** modelo `Customer`, persistencia `customers.json` (`load/save/upsert_customer`, solo completa vacíos), lista de clientes tocables en `ClientView` con selección/deselección y respaldo de campos vacíos (`apply_customer_fallback`); 13 pruebas nuevas | `app/models/customer.py` (nuevo), `app/services/storage.py`, `app/views/client_view.py`, `tests/test_customers_storage.py` (nuevo), `tests/test_customer_fallback.py` (nuevo), `tests/test_client_view_build.py` (nuevo), `README.md` |
 | 2026-12-30 | Creación de `AGENTS.md` y `context.md`, conectados por la regla de sincronización | `AGENTS.md`, `context.md` |

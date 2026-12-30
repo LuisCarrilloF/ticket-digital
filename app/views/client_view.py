@@ -1,6 +1,7 @@
 import flet as ft
 from datetime import datetime
 
+import theme
 from models.business import Business
 from models.customer import Customer
 from services.storage import (
@@ -46,56 +47,36 @@ class ClientView:
             "Información del Cliente",
             size=16,
             weight=ft.FontWeight.BOLD,
-            color="#000000",
+            color=theme.TEXT,
         )
         negocio = ft.Text(
             f"Ticket para {self.business.name}",
             size=13,
-            color="#817A73",
+            color=theme.TEXT_MUTED,
         )
-        self.nombre = ft.TextField(
+        self.nombre = theme.text_field(
             hint_text="Nombre del cliente",
             autofocus=True,
             keyboard_type=ft.KeyboardType.NAME,
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
-            content_padding=ft.Padding(left=14, right=14, top=14, bottom=14),
         )
-        self.telefono = ft.TextField(
+        self.telefono = theme.text_field(
             hint_text="Ej. 6141234567",
             keyboard_type=ft.KeyboardType.PHONE,
             on_change=lambda e: limpiar_telefono(e),
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
-            content_padding=ft.Padding(left=14, right=14, top=14, bottom=14),
         )
-        self.direccion = ft.TextField(
+        self.direccion = theme.text_field(
             hint_text="Dirección del evento o domicilio",
             multiline=True,
             min_lines=2,
             max_lines=3,
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
-            content_padding=ft.Padding(left=14, right=14, top=14, bottom=14),
         )
-        self.notas = ft.TextField(
+        self.notas = theme.text_field(
             hint_text="Detalles del servicio, observaciones...",
             multiline=True,
             min_lines=3,
             max_lines=4,
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
-            content_padding=ft.Padding(left=14, right=14, top=14, bottom=14),
         )
-        mensaje = ft.Text(color="#B3261E")
+        mensaje = theme.message()
 
         def limpiar_telefono(e):
             valor = "".join(
@@ -154,21 +135,14 @@ class ClientView:
                 datos,
             )
 
-        boton_continuar = ft.ElevatedButton(
-            content=ft.Text("Agregar conceptos", weight=ft.FontWeight.BOLD),
+        boton_continuar = theme.primary_button(
+            "Agregar conceptos",
             icon=ft.Icons.SAVE,
             on_click=continuar,
-            bgcolor="#000D55",
-            color="#F2F3F8",
             height=52,
             expand=True,
         )
-        boton_regresar = ft.TextButton(
-            content=ft.Text("Regresar", color="#000000"),
-            icon=ft.Icons.ARROW_BACK,
-            on_click=self._regresar,
-            style=ft.ButtonStyle(color="#000000"),
-        )
+        boton_regresar = theme.back_button(on_click=self._regresar)
 
         # --------------------------------
         # CLIENTES GUARDADOS
@@ -183,13 +157,13 @@ class ClientView:
                     "CLIENTES GUARDADOS",
                     size=12,
                     weight=ft.FontWeight.BOLD,
-                    color="#817A73",
+                    color=theme.TEXT_MUTED,
                 ),
                 ft.Text(
                     "Toca un cliente para usar sus datos; tócalo otra vez para "
                     "deseleccionarlo. Lo que dejes vacío se completa con lo guardado.",
                     size=12,
-                    color="#777777",
+                    color=theme.TEXT_SECONDARY,
                 ),
                 self.seccion_clientes,
             ],
@@ -208,24 +182,16 @@ class ClientView:
         fecha_texto = f"{dias[fecha.weekday()]}, {fecha.day} de {meses[fecha.month - 1]} de {fecha.year}"
 
         def campo_con_etiqueta(etiqueta, campo, requerido=False):
-            texto = ft.Text(
-                etiqueta.upper(),
-                size=12,
-                weight=ft.FontWeight.BOLD,
-                color="#817A73",
+            return ft.Column(
+                controls=[
+                    theme.field_label(etiqueta, required=requerido),
+                    campo,
+                ],
+                spacing=6,
             )
-            if requerido:
-                texto = ft.Row(
-                    controls=[
-                        texto,
-                        ft.Text("*", color="#B3261E", size=12, weight=ft.FontWeight.BOLD),
-                    ],
-                    spacing=2,
-                )
-            return ft.Column(controls=[texto, campo], spacing=6)
 
-        informacion = ft.Container(
-            content=ft.Column(
+        informacion = theme.card(
+            ft.Column(
                 controls=[
                     titulo,
                     campo_con_etiqueta("Nombre completo", self.nombre, requerido=True),
@@ -235,24 +201,19 @@ class ClientView:
                 ],
                 spacing=12,
             ),
-            bgcolor="#FFFFFF",
-            border_radius=16,
             padding=20,
-            border=ft.Border.all(1, "#E1DDD7"),
         )
 
-        informacion_fecha = ft.Container(
-            content=ft.Row(
+        informacion_fecha = theme.card(
+            ft.Row(
                 controls=[
-                    ft.Container(
-                        content=ft.Icon(
-                            ft.Icons.CALENDAR_MONTH,
-                            color="#4B83C5",
-                            size=20,
-                        ),
-                        bgcolor="#FFF0B8",
-                        border_radius=30,
-                        padding=10,
+                    theme.icon_badge(
+                        ft.Icons.CALENDAR_MONTH,
+                        box=42,
+                        radius=21,
+                        icon_size=20,
+                        color=theme.NAVY,
+                        bg=theme.GOLD_SOFT,
                     ),
                     ft.Column(
                         controls=[
@@ -260,12 +221,12 @@ class ClientView:
                                 "FECHA DEL TICKET",
                                 size=11,
                                 weight=ft.FontWeight.BOLD,
-                                color="#817A73",
+                                color=theme.TEXT_MUTED,
                             ),
                             ft.Text(
                                 fecha_texto,
                                 size=13,
-                                color="#000000",
+                                color=theme.TEXT,
                             ),
                         ],
                         spacing=2,
@@ -273,11 +234,9 @@ class ClientView:
                     ),
                 ],
                 spacing=12,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            bgcolor="#FFFFFF",
-            border_radius=16,
             padding=16,
-            border=ft.Border.all(1, "#E1DDD7"),
         )
 
         contenido = ft.Column(
@@ -311,10 +270,10 @@ class ClientView:
                 ),
                 expand=True,
                 padding=12,
-                bgcolor="#F7F5F0",
+                bgcolor=theme.BG_PAGE,
             )
         )
-        self.page.bgcolor = "#F7F5F0"
+        self.page.bgcolor = theme.BG_PAGE
         self.page.update()
 
     # ============================================================
@@ -331,13 +290,13 @@ class ClientView:
                         ft.Icon(
                             ft.Icons.PERSON_OUTLINE,
                             size=20,
-                            color="#817A73",
+                            color=theme.TEXT_MUTED,
                         ),
                         ft.Text(
                             "Aún no hay clientes guardados. El primero que uses "
                             "en un ticket quedará guardado aquí.",
                             size=13,
-                            color="#817A73",
+                            color=theme.TEXT_MUTED,
                         ),
                     ],
                     spacing=10,
@@ -368,11 +327,11 @@ class ClientView:
                     content=ft.Icon(
                         ft.Icons.PERSON,
                         size=22,
-                        color="#000D55" if seleccionado else "#848282",
+                        color=theme.NAVY if seleccionado else theme.TEXT_MUTED,
                     ),
                     width=44,
                     height=44,
-                    bgcolor="#E8EDF7" if seleccionado else "#F5F3ED",
+                    bgcolor=theme.NAVY_TINT if seleccionado else theme.SURFACE_ALT,
                     border_radius=22,
                     alignment=ft.Alignment.CENTER,
                 ),
@@ -382,14 +341,14 @@ class ClientView:
                             customer.name,
                             size=15,
                             weight=ft.FontWeight.BOLD,
-                            color="#000000",
+                            color=theme.TEXT,
                             max_lines=1,
                             overflow=ft.TextOverflow.ELLIPSIS,
                         ),
                         ft.Text(
                             resumen,
                             size=12,
-                            color="#777777",
+                            color=theme.TEXT_SECONDARY,
                             max_lines=1,
                             overflow=ft.TextOverflow.ELLIPSIS,
                         ),
@@ -400,7 +359,7 @@ class ClientView:
                 ft.Icon(
                     ft.Icons.CHECK_CIRCLE if seleccionado else ft.Icons.CHEVRON_RIGHT,
                     size=24 if seleccionado else 26,
-                    color="#2E7D32" if seleccionado else "#AAAAAA",
+                    color=theme.SUCCESS if seleccionado else theme.TEXT_MUTED,
                 ),
             ],
             spacing=10,
@@ -410,9 +369,9 @@ class ClientView:
         return ft.Container(
             content=fila,
             padding=12,
-            bgcolor="#F2F6FD" if seleccionado else "#FFFFFF",
+            bgcolor=theme.NAVY_MIST if seleccionado else theme.SURFACE,
             border_radius=14,
-            border=ft.Border.all(1, "#000D55" if seleccionado else "#E1DDD7"),
+            border=ft.Border.all(1, theme.NAVY if seleccionado else theme.BORDER),
             on_click=lambda e, c=customer: self._select_customer(c),
         )
 

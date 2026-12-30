@@ -1,5 +1,6 @@
 import flet as ft
 
+import theme
 from models.business import Business
 from services.image_loader import image_source
 from services.storage import clear_businesses, load_businesses, save_businesses
@@ -38,32 +39,38 @@ class HomeView:
         icono = ft.Icon(
             ft.Icons.RECEIPT,
             size=42,
-            color="#848282",
+            color=theme.GOLD,
         )
 
         titulo = ft.Text(
             "Generador de Tickets",
             size=28,
             weight=ft.FontWeight.BOLD,
-            color="#000000",
+            color=theme.ON_NAVY,
             text_align=ft.TextAlign.CENTER,
         )
 
         subtitulo = ft.Text(
             "Selecciona tu negocio para comenzar",
             size=15,
-            color="#777777",
+            color=theme.ON_NAVY_MUTED,
             text_align=ft.TextAlign.CENTER,
         )
 
-        encabezado = ft.Column(
-            controls=[
-                icono,
-                titulo,
-                subtitulo,
-            ],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=5,
+        encabezado = ft.Container(
+            content=ft.Column(
+                controls=[
+                    icono,
+                    titulo,
+                    subtitulo,
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=6,
+            ),
+            gradient=theme.hero_gradient(),
+            border_radius=24,
+            padding=ft.Padding(left=24, right=24, top=28, bottom=28),
+            shadow=ft.BoxShadow(blur_radius=18, color=theme.SHADOW_HERO),
         )
 
         # --------------------------------
@@ -85,17 +92,13 @@ class HomeView:
         self.agregar_negocio = ft.Container(
             content=ft.Row(
                 controls=[
-                    ft.Container(
-                        content=ft.Text(
-                            "+",
-                            size=28,
-                            color="#777777", # Color del Icono
-                        ),
-                        width=52,
-                        height=52,
-                        bgcolor="#F0EEE9",
-                        border_radius=14,
-                        alignment=ft.Alignment.CENTER,
+                    theme.icon_badge(
+                        ft.Icons.ADD,
+                        box=52,
+                        radius=14,
+                        icon_size=28,
+                        color=theme.NAVY,
+                        bg=theme.NAVY_MIST,
                     ),
 
                     ft.Column(
@@ -104,13 +107,13 @@ class HomeView:
                                 "Agregar negocio",
                                 size=16,
                                 weight=ft.FontWeight.BOLD,
-                                color="black"
+                                color=theme.TEXT,
                             ),
 
                             ft.Text(
                                 "Personaliza con logo y nombre",
                                 size=13,
-                                color="#777777",
+                                color=theme.TEXT_MUTED,
                             ),
                         ],
                         spacing=3,
@@ -120,7 +123,7 @@ class HomeView:
                     ft.Text(
                         "›",
                         size=30,
-                        color="#AAAAAA",
+                        color=theme.TEXT_MUTED,
                     ),
                 ],
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -128,8 +131,8 @@ class HomeView:
 
             padding=16,
             border_radius=16,
-            border=ft.Border.all(1, "#DDDDD7"),
-            bgcolor="#FFFFFF",
+            border=ft.Border.all(1, theme.BORDER),
+            bgcolor=theme.SURFACE,
 
             on_click=self._agregar_negocio,
         )
@@ -140,10 +143,7 @@ class HomeView:
 
         contenido = ft.Column(
             controls=[
-                ft.Row(
-                    controls=[encabezado],
-                    alignment=ft.MainAxisAlignment.CENTER,
-                ),
+                encabezado,
 
                 ft.Container(
                     height=20,
@@ -160,6 +160,7 @@ class HomeView:
             spacing=0,
             scroll=ft.ScrollMode.AUTO,
             expand=True,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         )
 
         # --------------------------------
@@ -188,7 +189,7 @@ class HomeView:
             ft.Container(
                 content=contenido_centrado,
                 expand=True,
-                bgcolor="#F8F7F2",
+                bgcolor=theme.BG_PAGE,
                 padding=20,
             )
         )
@@ -235,7 +236,7 @@ class HomeView:
                 ft.Text(
                     business.name,
                     size=16,
-                    color="#000000",
+                    color=theme.TEXT,
                     weight=ft.FontWeight.BOLD,
                     max_lines=1,
                     overflow=ft.TextOverflow.ELLIPSIS,
@@ -244,7 +245,7 @@ class HomeView:
                 ft.Text(
                     business.description,
                     size=13,
-                    color="#777777",
+                    color=theme.TEXT_SECONDARY,
                     max_lines=1,
                     overflow=ft.TextOverflow.ELLIPSIS,
                 ),
@@ -259,7 +260,7 @@ class HomeView:
                     content=logo,
                     width=58,
                     height=58,
-                    bgcolor="#F5F3ED",
+                    bgcolor=theme.NAVY_MIST,
                     border_radius=14,
                     alignment=ft.Alignment.CENTER,
                 ),
@@ -269,31 +270,27 @@ class HomeView:
                 ft.IconButton(
                     icon=ft.Icons.DELETE_OUTLINE,
                     tooltip="Eliminar negocio",
-                    icon_color="#B00020",
+                    icon_color=theme.ERROR,
                     on_click=lambda e, b=business: self._delete_business(b),
                 ),
 
                 ft.Text(
                     "›",
                     size=30,
-                    color="#AAAAAA",
+                    color=theme.TEXT_MUTED,
                 ),
             ],
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         )
 
-        return ft.Container(
-            content=contenido,
+        return theme.card(
+            contenido,
             padding=16,
-            bgcolor="#FFFFFF",
-            border_radius=16,
-
             shadow=ft.BoxShadow(
                 blur_radius=8,
                 spread_radius=0,
-                color="#18000000",
+                color=theme.SHADOW,
             ),
-
             on_click=lambda e, b=business: self._select_business(b),
         )
 

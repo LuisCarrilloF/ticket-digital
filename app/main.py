@@ -1,6 +1,7 @@
 import flet as ft
 from pathlib import Path
 
+import theme
 from views.home_view import HomeView
 
 
@@ -10,7 +11,7 @@ def main(page: ft.Page):
     page.window.width = 700
     page.window.max_width = 700
     page.padding = 0
-    page.bgcolor = "#EEEEEE"
+    theme.apply_theme(page)
     HomeView(page)
 
 

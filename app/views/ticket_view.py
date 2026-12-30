@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 
+import theme
 from models.business import Business
 from models.ticket import Ticket, TicketItem
 from services.image_loader import image_source
@@ -28,73 +29,57 @@ class TicketView:
             "Agregar conceptos",
             size=24,
             weight=ft.FontWeight.BOLD,
-            color="#000000",
+            color=theme.TEXT,
         )
         negocio = ft.Text(
             self.business.name,
             size=13,
-            color="#817A73",
+            color=theme.TEXT_MUTED,
         )
-        self.concepto = ft.TextField(
+        self.concepto = theme.text_field(
             hint_text="Descripción del concepto",
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
             content_padding=ft.Padding(left=14, right=14, top=12, bottom=12),
         )
-        self.cantidad = ft.TextField(
+        self.cantidad = theme.text_field(
             label="CANTIDAD",
             value="1",
             keyboard_type=ft.KeyboardType.NUMBER,
             on_change=self._validar_cantidad,
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
             content_padding=ft.Padding(left=14, right=14, top=12, bottom=12),
         )
-        self.precio = ft.TextField(
+        self.precio = theme.text_field(
             label="PRECIO UNITARIO",
             hint_text="$ 0.00",
             keyboard_type=ft.KeyboardType.NUMBER,
             on_change=self._validar_precio,
-            color="#000000",
-            bgcolor="#FFFFFF",
-            border_color="#DED8D1",
-            border_radius=12,
             content_padding=ft.Padding(left=14, right=14, top=12, bottom=12),
         )
-        self.mensaje = ft.Text(color="#B3261E")
+        self.mensaje = theme.message()
         self.lista_conceptos = ft.Column(spacing=8)
-        self.contador_conceptos = ft.Text("0", size=12, color="#000000")
+        self.contador_conceptos = ft.Text(
+            "0",
+            size=12,
+            weight=ft.FontWeight.BOLD,
+            color=theme.NAVY,
+        )
         self.total = ft.Text(
             "Total: $ 0.00",
             size=20,
             weight=ft.FontWeight.BOLD,
-            color="#000000",
+            color=theme.NAVY,
         )
 
-        boton_regresar = ft.TextButton(
-            content=ft.Text("Regresar", color="#000000"),
-            on_click=self._regresar,
-            icon=ft.Icons.ARROW_BACK,
-            style=ft.ButtonStyle(color="#000000"),
-        )
-        boton_agregar = ft.ElevatedButton(
-            content=ft.Text("Agregar al ticket", weight=ft.FontWeight.BOLD),
+        boton_regresar = theme.back_button(on_click=self._regresar)
+        boton_agregar = theme.primary_button(
+            "Agregar al ticket",
             icon=ft.Icons.ADD,
             on_click=self._agregar_concepto,
-            bgcolor="#000D55",
-            color="#F2F3F8",
             height=48,
         )
-        boton_generar = ft.ElevatedButton(
-            content=ft.Text("Generar ticket"),
+        boton_generar = theme.primary_button(
+            "Generar ticket",
             icon=ft.Icons.ARROW_FORWARD,
             on_click=self._generar_ticket,
-            bgcolor="#000D55",
-            color="#F2F3F8",
             height=52,
             expand=True,
         )
@@ -105,12 +90,10 @@ class TicketView:
         ]
         chips = ft.Row(
             controls=[
-                ft.Container(
-                    content=ft.Text(concepto, size=12, color="#000000"),
-                    bgcolor="#FFFFFF",
-                    border=ft.Border.all(1, "#DED8D1"),
-                    border_radius=20,
+                theme.card(
+                    ft.Text(concepto, size=12, color=theme.TEXT),
                     padding=ft.Padding(left=12, right=12, top=7, bottom=7),
+                    radius=20,
                     on_click=lambda e, valor=concepto: self._seleccionar_concepto(valor),
                 )
                 for concepto in conceptos_frecuentes
@@ -120,14 +103,14 @@ class TicketView:
             run_spacing=8,
         )
 
-        formulario = ft.Container(
-            content=ft.Column(
+        formulario = theme.card(
+            ft.Column(
                 controls=[
                     ft.Text(
                         "Agregar concepto",
                         size=15,
                         weight=ft.FontWeight.BOLD,
-                        color="#000000",
+                        color=theme.TEXT,
                     ),
                     self.concepto,
                     ft.ResponsiveRow(
@@ -148,14 +131,11 @@ class TicketView:
                 spacing=10,
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
             ),
-            bgcolor="#FFFFFF",
-            border=ft.Border.all(1, "#E1DDD7"),
-            border_radius=16,
             padding=16,
         )
 
-        conceptos_agregados = ft.Container(
-            content=ft.Column(
+        conceptos_agregados = theme.card(
+            ft.Column(
                 controls=[
                     ft.Row(
                         controls=[
@@ -163,40 +143,38 @@ class TicketView:
                                 "Conceptos agregados",
                                 size=15,
                                 weight=ft.FontWeight.BOLD,
-                                color="#000000",
+                                color=theme.TEXT,
                             ),
                             ft.Container(
                                 content=self.contador_conceptos,
-                                bgcolor="#FFF0B8",
+                                bgcolor=theme.GOLD_SOFT,
                                 border_radius=20,
-                                padding=ft.Padding(left=8, right=8, top=3, bottom=3),
+                                padding=ft.Padding(left=10, right=10, top=4, bottom=4),
                             ),
                         ],
                         spacing=8,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     ),
-                    ft.Divider(height=1, color="#E1DDD7"),
+                    ft.Divider(height=1, color=theme.BORDER),
                     self.lista_conceptos,
-                    ft.Container(
-                        content=ft.Row(
+                    theme.highlight_box(
+                        ft.Row(
                             controls=[
                                 ft.Text(
                                     "Total",
                                     weight=ft.FontWeight.BOLD,
-                                    color="#000000",
+                                    color=theme.TEXT,
                                 ),
                                 self.total,
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         ),
-                        bgcolor="#FFF3C4",
                         padding=12,
                     ),
                 ],
                 spacing=8,
             ),
-            bgcolor="#FFFFFF",
-            border=ft.Border.all(1, "#E1DDD7"),
-            border_radius=16,
+            padding=0,
             clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
         )
 
@@ -209,7 +187,7 @@ class TicketView:
                     "CONCEPTOS FRECUENTES",
                     size=12,
                     weight=ft.FontWeight.BOLD,
-                    color="#817A73",
+                    color=theme.TEXT_MUTED,
                 ),
                 chips,
                 formulario,
@@ -239,7 +217,7 @@ class TicketView:
                 ),
                 expand=True,
                 padding=12,
-                bgcolor="#F7F5F0",
+                bgcolor=theme.BG_PAGE,
             )
         )
 
@@ -303,11 +281,11 @@ class TicketView:
                             f"{format_amount(item.unit_price)} = "
                             f"{format_amount(item.subtotal)}",
                             expand=True,
-                            color="#000000",
+                            color=theme.TEXT,
                         ),
                         ft.IconButton(
                             icon=ft.Icons.DELETE_OUTLINE,
-                            icon_color="#000000",
+                            icon_color=theme.ERROR,
                             tooltip="Eliminar concepto",
                             on_click=lambda e, i=indice: self._eliminar_concepto(i),
                         ),
@@ -371,28 +349,28 @@ class TicketView:
                                 ft.Text(
                                     item.concept,
                                     weight=ft.FontWeight.BOLD,
-                                    color="#000000",
+                                    color=theme.TEXT,
                                     expand=True,
                                 ),
                                 ft.Text(
                                     format_amount(item.subtotal),
                                     weight=ft.FontWeight.BOLD,
-                                    color="#000D55",
+                                    color=theme.NAVY,
                                 ),
                             ],
                         ),
                         ft.Text(
                             f"{item.quantity} x {format_amount(item.unit_price)}",
                             size=12,
-                            color="#817A73",
+                            color=theme.TEXT_MUTED,
                         ),
                     ],
                     spacing=2,
                 )
             )
 
-        resumen = ft.Container(
-            content=ft.Row(
+        resumen = theme.card(
+            ft.Row(
                 controls=[
                     ft.Column(
                         controls=[
@@ -400,13 +378,13 @@ class TicketView:
                                 "TOTAL DEL TICKET",
                                 size=11,
                                 weight=ft.FontWeight.BOLD,
-                                color="#817A73",
+                                color=theme.TEXT_MUTED,
                             ),
                             ft.Text(
                                 format_amount(ticket.total),
                                 size=24,
                                 weight=ft.FontWeight.BOLD,
-                                color="#000D55",
+                                color=theme.NAVY,
                             ),
                         ],
                         spacing=2,
@@ -417,13 +395,13 @@ class TicketView:
                             ft.Text(
                                 f"{len(ticket.items)} conceptos",
                                 size=11,
-                                color="#817A73",
+                                color=theme.TEXT_MUTED,
                             ),
                             ft.Text(
                                 ticket.customer["full_name"],
                                 size=13,
                                 weight=ft.FontWeight.BOLD,
-                                color="#000000",
+                                color=theme.TEXT,
                             ),
                         ],
                         spacing=2,
@@ -432,9 +410,6 @@ class TicketView:
                 ],
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            bgcolor="#FFFFFF",
-            border=ft.Border.all(1, "#E1DDD7"),
-            border_radius=16,
             padding=16,
         )
 
@@ -449,7 +424,7 @@ class TicketView:
                         ),
                         width=56,
                         height=56,
-                        bgcolor="#FFFFFF",
+                        bgcolor=theme.SURFACE,
                         border_radius=12,
                         alignment=ft.Alignment.CENTER,
                     ),
@@ -459,21 +434,21 @@ class TicketView:
                                 self.business.name,
                                 size=17,
                                 weight=ft.FontWeight.BOLD,
-                                color="#FFFFFF",
+                                color=theme.ON_NAVY,
                             ),
                             ft.Text(
                                 self.business.description,
                                 size=11,
-                                color="#F2F3F8",
+                                color=theme.ON_NAVY_MUTED,
                             ),
                             ft.Container(
                                 content=ft.Text(
                                     f"TICKET #{numero_ticket}",
                                     size=11,
-                                    color="#FFFFFF",
+                                    color=theme.ON_NAVY,
                                     weight=ft.FontWeight.BOLD,
                                 ),
-                                bgcolor="#24306E",
+                                bgcolor=theme.NAVY_SOFT,
                                 border_radius=8,
                                 padding=ft.Padding(left=8, right=8, top=5, bottom=5),
                             ),
@@ -484,7 +459,7 @@ class TicketView:
                 ],
                 spacing=12,
             ),
-            bgcolor="#000D55",
+            bgcolor=theme.NAVY,
             padding=16,
         )
 
@@ -493,16 +468,16 @@ class TicketView:
                 ft.Text(
                     fecha_texto,
                     size=11,
-                    color="#817A73",
+                    color=theme.TEXT_MUTED,
                 ),
                 ft.Text(
                     ticket.customer["full_name"],
                     size=15,
                     weight=ft.FontWeight.BOLD,
-                    color="#000000",
+                    color=theme.TEXT,
                 ),
-                ft.Text(f"Teléfono: {ticket.customer['phone']}", size=12, color="#555555"),
-                ft.Text(f"Dirección: {ticket.customer['address']}", size=12, color="#555555"),
+                ft.Text(f"Teléfono: {ticket.customer['phone']}", size=12, color=theme.TEXT_SECONDARY),
+                ft.Text(f"Dirección: {ticket.customer['address']}", size=12, color=theme.TEXT_SECONDARY),
             ],
             spacing=6,
         )
@@ -518,7 +493,7 @@ class TicketView:
                                 "CONCEPTOS",
                                 size=11,
                                 weight=ft.FontWeight.BOLD,
-                                color="#817A73",
+                                color=theme.TEXT_MUTED,
                             ),
                             conceptos,
                         ],
@@ -526,20 +501,19 @@ class TicketView:
                     ),
                     padding=ft.Padding(left=16, right=16, top=4, bottom=16),
                 ),
-                ft.Container(
-                    content=ft.Row(
+                theme.highlight_box(
+                    ft.Row(
                         controls=[
-                            ft.Text("TOTAL A PAGAR", weight=ft.FontWeight.BOLD, color="#000000"),
+                            ft.Text("TOTAL A PAGAR", weight=ft.FontWeight.BOLD, color=theme.TEXT),
                             ft.Text(
                                 format_amount(ticket.total),
                                 size=24,
                                 weight=ft.FontWeight.BOLD,
-                                color="#000D55",
+                                color=theme.NAVY,
                             ),
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     ),
-                    bgcolor="#FFF3C4",
                     padding=16,
                 ),
             ],
@@ -548,55 +522,44 @@ class TicketView:
 
         if ticket.customer.get("notes"):
             contenido_recibo.controls.append(
-                ft.Container(
-                    content=ft.Column(
+                theme.highlight_box(
+                    ft.Column(
                         controls=[
-                            ft.Text("NOTAS", size=11, weight=ft.FontWeight.BOLD, color="#000D55"),
-                            ft.Text(ticket.customer["notes"], size=12, color="#000000"),
+                            ft.Text("NOTAS", size=11, weight=ft.FontWeight.BOLD, color=theme.NAVY),
+                            ft.Text(ticket.customer["notes"], size=12, color=theme.TEXT),
                         ],
                         spacing=5,
                     ),
-                    bgcolor="#FFF3C4",
-                    border_radius=12,
+                    radius=12,
                     margin=16,
                     padding=12,
                 )
             )
 
-        recibo = ft.Container(
-            content=contenido_recibo,
-            bgcolor="#FFFFFF",
-            border=ft.Border.all(1, "#E1DDD7"),
-            border_radius=16,
+        recibo = theme.card(
+            contenido_recibo,
+            padding=0,
             clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
         )
 
-        boton_guardar = ft.OutlinedButton(
-            content=ft.Text("Guardar imagen", weight=ft.FontWeight.BOLD),
+        boton_guardar = theme.secondary_button(
+            "Guardar imagen",
             icon=ft.Icons.DOWNLOAD,
             on_click=self._guardar_ticket,
-            style=ft.ButtonStyle(color="#000D55"),
             height=48,
             expand=True,
         )
-        boton_compartir = ft.ElevatedButton(
-            content=ft.Text("Compartir", weight=ft.FontWeight.BOLD),
+        boton_compartir = theme.primary_button(
+            "Compartir",
             icon=ft.Icons.SHARE,
             on_click=self._compartir_ticket,
-            bgcolor="#000D55",
-            color="#F2F3F8",
             height=48,
             expand=True,
         )
 
         contenido = ft.Column(
             controls=[
-                ft.TextButton(
-                    content=ft.Text("Regresar", color="#000000"),
-                    icon=ft.Icons.ARROW_BACK,
-                    on_click=self._regresar,
-                    style=ft.ButtonStyle(color="#000000"),
-                ),
+                theme.back_button(on_click=self._regresar),
                 resumen,
                 recibo,
                 ft.Row(
@@ -604,7 +567,7 @@ class TicketView:
                     spacing=10,
                 ),
                 ft.TextButton(
-                    content=ft.Text("Crear nuevo ticket", color="#817A73"),
+                    content=ft.Text("Crear nuevo ticket", color=theme.TEXT_MUTED),
                     on_click=lambda e: TicketView(self.page, self.business, self.customer),
                 ),
             ],
@@ -620,7 +583,7 @@ class TicketView:
                 content=contenido,
                 expand=True,
                 padding=12,
-                bgcolor="#F7F5F0",
+                bgcolor=theme.BG_PAGE,
             )
         )
         self.page.update()
@@ -632,11 +595,11 @@ class TicketView:
             allowed_extensions=["png"],
             src_bytes=self.ticket_imagen,
         )
-        self._mostrar_mensaje("Imagen del ticket guardada correctamente.", "#1B5E20")
+        self._mostrar_mensaje("Imagen del ticket guardada correctamente.", theme.SUCCESS)
 
     async def _compartir_ticket(self, e):
         if not self.ticket_imagen:
-            self._mostrar_mensaje("No hay una imagen de ticket para compartir.", "#B3261E")
+            self._mostrar_mensaje("No hay una imagen de ticket para compartir.", theme.ERROR)
             return
 
         if os.name == "nt":
@@ -651,9 +614,9 @@ class TicketView:
                     title="Compartir ticket",
                 )
                 if resultado.status == ft.ShareResultStatus.DISMISSED:
-                    self._mostrar_mensaje("Compartir cancelado.", "#817A73")
+                    self._mostrar_mensaje("Compartir cancelado.", theme.TEXT_MUTED)
                 else:
-                    self._mostrar_mensaje("Ticket listo para compartir.", "#1B5E20")
+                    self._mostrar_mensaje("Ticket listo para compartir.", theme.SUCCESS)
             except Exception:
                 try:
                     if not ticket_path.is_file():
@@ -661,12 +624,12 @@ class TicketView:
                     os.startfile(str(temp_dir))
                     self._mostrar_mensaje(
                         "No se abrió el menú para compartir. El PNG quedó en la carpeta del ticket.",
-                        "#817A73",
+                        theme.TEXT_MUTED,
                     )
                 except OSError:
                     self._mostrar_mensaje(
                         "No se pudo compartir ni abrir el archivo del ticket.",
-                        "#B3261E",
+                        theme.ERROR,
                     )
             return
 
@@ -683,13 +646,13 @@ class TicketView:
                 text="Ticket Digital",
             )
             if resultado.status == ft.ShareResultStatus.DISMISSED:
-                self._mostrar_mensaje("Compartir cancelado.", "#817A73")
+                self._mostrar_mensaje("Compartir cancelado.", theme.TEXT_MUTED)
             else:
-                self._mostrar_mensaje("Ticket listo para compartir.", "#1B5E20")
+                self._mostrar_mensaje("Ticket listo para compartir.", theme.SUCCESS)
         except Exception:
             self._mostrar_mensaje(
                 "No se pudo abrir el menú nativo para compartir el ticket.",
-                "#B3261E",
+                theme.ERROR,
             )
 
     def _mostrar_mensaje(self, texto, color):

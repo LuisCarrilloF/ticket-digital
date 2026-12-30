@@ -14,6 +14,8 @@ La aplicación permite:
 
 - Registrar múltiples negocios con nombre, descripción y logo
 - Guardar información del cliente y sus datos de contacto
+- Reutilizar clientes frecuentes: al crear un ticket se guardan sus datos y se pueden volver a seleccionar
+- Usar otro teléfono o dirección de entrega por ticket sin perder los datos guardados del cliente
 - Crear conceptos de compra con cantidades y precios unitarios
 - Calcular automáticamente el total del ticket
 - generar una vista final del comprobante con diseño profesional
@@ -47,12 +49,15 @@ ticket-digital/
 │   ├── main.py             # arranque de la interfaz Flet
 │   ├── assets/             # logos, fuentes y recursos visuales
 │   ├── data/               # datos base del proyecto
-│   ├── models/             # entidades del dominio (negocio, ticket)
+│   ├── models/             # entidades del dominio (negocio, cliente, ticket)
 │   ├── services/           # lógica de almacenamiento y generación del ticket
 │   └── views/              # pantallas principales de la aplicación
 ├── tests/
 │   ├── test_ticket_generator.py
-│   └── test_storage.py
+│   ├── test_storage.py
+│   ├── test_customers_storage.py
+│   ├── test_customer_fallback.py
+│   └── test_client_view_build.py
 ├── build/
 │   └── flutter/            # artefactos generados para compilación
 ├── .venv/                  # entorno virtual local (si se crea)
@@ -123,17 +128,23 @@ Esto genera el artefacto de compilación dentro de la estructura de Flet/Flutter
 
 ## Persistencia de datos
 
-La aplicación guarda la información de negocios en el almacenamiento local del usuario. Por ejemplo, en Windows suele quedar en:
+La aplicación guarda la información de negocios y de clientes en el almacenamiento local del
+usuario. Por ejemplo, en Windows suelen quedar en:
 
 ```text
 %USERPROFILE%\.ticket_digital\businesses.json
+%USERPROFILE%\.ticket_digital\customers.json
 ```
 
-Esto permite que la app recuerde los negocios creados entre sesiones.
+Esto permite que la app recuerde los negocios creados y los clientes usados en tickets anteriores.
+
+Los datos de un cliente solo se completan cuando un campo está vacío: si en un ticket usas otro
+teléfono o una dirección de entrega distinta, el registro guardado del cliente no se modifica.
 
 ## Pruebas
 
-El proyecto incluye pruebas para validar la generación del ticket y el almacenamiento local:
+El proyecto incluye pruebas para validar la generación del ticket, el almacenamiento local y la
+gestión de clientes guardados:
 
 ```powershell
 python -m pytest -q
@@ -149,7 +160,7 @@ python -m unittest discover -s tests
 
 1. Abre la aplicación.
 2. Agrega o selecciona un negocio.
-3. Define los datos del cliente.
+3. Define los datos del cliente, o toca un cliente guardado para rellenarlos.
 4. Añade los conceptos y precios.
 5. Genera el ticket final.
 6. Revisa el total y comparte o imprime el comprobante.
@@ -163,6 +174,8 @@ python -m unittest discover -s tests
 ## Roadmap sugerido
 
 - edición y eliminación de negocios
+- edición y eliminación de clientes guardados
+- búsqueda de clientes por nombre o teléfono
 - historial de tickets
 - exportación a PDF
 - soporte multi-moneda

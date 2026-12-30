@@ -2,6 +2,7 @@ import base64
 
 import flet as ft
 
+import theme
 from models.business import Business
 
 
@@ -16,114 +17,105 @@ class AddNegocioView:
         self._build()
 
     def _build(self):
-        self.name_field = ft.TextField(
+        self.name_field = theme.text_field(
             label="Nombre del negocio",
             autofocus=True,
-            color= "grey",
-            bgcolor= "#FFFFFF",
-            border_radius= 12,
-            border_color= "grey"
         )
-        self.description_field = ft.TextField(
+        self.description_field = theme.text_field(
             label="Descripción",
             hint_text="Ej. Renta de muebles y artículos",
-            color= "grey",
-            bgcolor= "#FFFFFF",
-            border_radius= 12,
-            border_color= "grey"
         )
-        self.services_field = ft.TextField(
+        self.services_field = theme.text_field(
             label="Servicios o conceptos frecuentes",
             hint_text="Ej. Sillas, Mesas, Manteles, Carpas",
             multiline=True,
             min_lines=2,
             max_lines=3,
-            color="grey",
-            bgcolor="#FFFFFF",
-            border_radius=12,
-            border_color="grey",
         )
         self.image_preview = ft.Image(
             src="logos/business_d03b31717a2b49fe92efe014dad60809.png",
             width=120,
             height=120,
         )
-        self.image_error = ft.Text(
-            color="#B3261E",
-            size=12,
+        self.image_error = theme.message()
+
+        cabecera = ft.Row(
+            controls=[
+                ft.IconButton(
+                    icon=ft.Icons.ARROW_BACK,
+                    tooltip="Regresar",
+                    on_click=self._cancelar,
+                    icon_color=theme.TEXT_SECONDARY,
+                ),
+                ft.Text(
+                    "Agregar negocio",
+                    size=26,
+                    weight=ft.FontWeight.BOLD,
+                    color=theme.TEXT,
+                ),
+            ],
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+
+        vista_previa = ft.Container(
+            content=self.image_preview,
+            width=160,
+            height=160,
+            bgcolor=theme.SURFACE_ALT,
+            border_radius=16,
+            border=ft.Border.all(1, theme.BORDER_INPUT),
+            alignment=ft.Alignment.CENTER,
+        )
+
+        botones = ft.Row(
+            controls=[
+                theme.danger_button(
+                    "Cancelar",
+                    on_click=self._cancelar,
+                    expand=True,
+                ),
+                theme.primary_button(
+                    "Guardar negocio",
+                    icon=ft.Icons.SAVE_OUTLINED,
+                    on_click=self._save_business,
+                    expand=True,
+                ),
+            ],
+            spacing=12,
+        )
+
+        formulario = theme.card(
+            ft.Column(
+                controls=[
+                    vista_previa,
+                    theme.secondary_button(
+                        "Elegir imagen",
+                        icon=ft.Icons.IMAGE_OUTLINED,
+                        on_click=self._choose_image,
+                    ),
+                    self.image_error,
+                    self.name_field,
+                    self.description_field,
+                    self.services_field,
+                    theme.hint(
+                        "Sepáralos con comas para mostrarlos al crear tickets."
+                    ),
+                    botones,
+                ],
+                spacing=16,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            ),
+            padding=20,
         )
 
         contenido = ft.Column(
             controls=[
-                ft.Row(
-                    controls=[
-                        ft.IconButton(
-                            icon=ft.Icons.ARROW_BACK,
-                            tooltip="Regresar",
-                            on_click=self._cancelar,
-                            icon_color="black",
-                        ),
-                        ft.Text(
-                            "Agregar negocio",
-                            size=26,
-                            weight=ft.FontWeight.BOLD,
-                            color= "black"
-                        ),
-                    ],
-                ),
+                cabecera,
                 ft.Text(
                     "Personaliza el nombre, descripción e imagen de tu negocio.",
-                    color="grey",
+                    color=theme.TEXT_SECONDARY,
                 ),
-                ft.Container(
-                    content=self.image_preview,
-                    width=160,
-                    height=160,
-                    bgcolor="#FEFEFE", # Color para la imagen
-                    border_radius=16,
-                    border=ft.Border.all(1, "grey"),
-                    alignment=ft.Alignment.CENTER,
-                ),
-                ft.OutlinedButton(
-                    "Elegir imagen",
-                    icon=ft.Icons.IMAGE_OUTLINED,
-                    on_click=self._choose_image,
-                    style=ft.ButtonStyle(
-                        bgcolor="#1E0F60",
-                        color="#FFFFFF",
-                    ),
-                ),
-                self.image_error,
-                self.name_field,
-                self.description_field,
-                self.services_field,
-                ft.Text(
-                    "Sepáralos con comas para mostrarlos al crear tickets.",
-                    size=12,
-                    color="grey",
-                ),
-                ft.Row(
-                    controls=[
-                        ft.OutlinedButton(
-                            "Cancelar", # Cancelar Boton
-                            on_click=self._cancelar,
-                            style=ft.ButtonStyle(
-                                bgcolor="red",
-                                color="#FFFFFF",
-                            ),
-                        ),
-                        ft.ElevatedButton(
-                            "Guardar negocio", #guardar negocio boton
-                            icon=ft.Icons.SAVE_OUTLINED,
-                            on_click=self._save_business,
-                            style=ft.ButtonStyle(
-                                bgcolor="#0E085B",
-                                color="#FFFFFF",
-                            ),
-                        ),
-                    ],
-                    alignment=ft.MainAxisAlignment.END,
-                ),
+                formulario,
             ],
             width=520,
             spacing=16,
@@ -132,10 +124,8 @@ class AddNegocioView:
 
         self.page.controls.clear()
         self.page.add(
-            ft.Container(
-                content=contenido,
-                expand=True,
-                bgcolor="#F8F7F2", # Color de Fondo de la vista
+            theme.screen(
+                contenido,
                 padding=20,
                 alignment=ft.Alignment.TOP_CENTER,
             )
